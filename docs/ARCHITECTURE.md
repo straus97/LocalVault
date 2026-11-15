@@ -42,7 +42,7 @@ src-tauri/src/
                                        # sync_file_adapter.rs, file_identity.rs, and for B2 new_copy_file.rs,
                                        # handle_ops.rs, session/copy_creation.rs (see "Sync binding architecture"
                                        # and "Encrypted-copy creation architecture"); held_removal.rs (handle-bound
-                                       # reset); dormant B3 modules target_exchange.rs, session/target_update.rs,
+                                       # reset) and held_staging.rs (G12T-2 handle-bound create); dormant B3 modules target_exchange.rs, session/target_update.rs,
                                        # session/exchange_recovery.rs, session/authenticated_state.rs; and the
                                        # test-only legacy_record_exchange.rs / legacy_layout_assessment.rs (see
                                        # "Sync-state formats and dormant exchange components")
@@ -149,13 +149,13 @@ Source authority: `crates/localvault-core/src/sync_state.rs`, `crypto/state_mac.
 
 **Production vs dormant vs test-only (module level):**
 
-- *Production-reachable:* `sync_state_store.rs` (v1 `load`, `create`, handle-bound `delete`, evidence, refuse-only legacy gate), `held_removal.rs` (handle-bound removal used by reset), `sync_file_adapter.rs` (read-only), `file_identity.rs`, `new_copy_file.rs`/`handle_ops.rs`/`session/copy_creation.rs` (B2). Exposed only through the ten registered commands.
+- *Production-reachable:* `sync_state_store.rs` (v1 `load`, handle-bound `create` since G12T-2, handle-bound `delete`, evidence, refuse-only legacy gate), `held_removal.rs` (handle-bound removal used by reset; its directory pin and mark judgment are also used by `create`), `held_staging.rs` (G12T-2: the held staging file of `create`: exclusive creation, write and judgment through one handle, handle-bound no-replace publication, ownership-proven removal; no destructor removes anything), `sync_file_adapter.rs` (read-only), `file_identity.rs`, `new_copy_file.rs`/`handle_ops.rs`/`session/copy_creation.rs` (B2). Exposed only through the ten registered commands.
 - *Dormant, compiled into normal builds, no command or UI caller:* `target_exchange.rs` (B3b-1 experiment), `session/target_update.rs` (B3a read-only readiness diagnostic), `session/exchange_recovery.rs` (B3b-2a read-only classifier), `session/authenticated_state.rs` (B3c-3a/3b-1 v3 loader and diagnostic), and in core the v2/v3 codecs, the exchange transitions and the v4 succession API.
-- *Test-only (`cfg(test)` or `cfg(all(test, windows))`; absent from normal and release builds):* the legacy `SyncStateStore::replace` and the wrappers that reached it (Stage 1U-4 D4), `legacy_record_exchange.rs` (G12R-1) and `legacy_layout_assessment.rs` (G12R-R1).
+- *Test-only (`cfg(test)` or `cfg(all(test, windows))`; absent from normal and release builds):* the legacy `SyncStateStore::replace` and the wrappers that reached it (Stage 1U-4 D4), the old path-based `write_temp`/`create_temp` helpers and the G12T-1 characterization tests (inside `sync_state_store.rs`), `legacy_record_exchange.rs` (G12R-1) and `legacy_layout_assessment.rs` (G12R-R1).
 
 **Boundary rules these modules keep:** core computes proposals and verdicts and performs no I/O, reads no clock and generates no randomness; the Windows layer supplies identity, handles and persistence; nothing in the dormant or test-only set creates an approval, consent or recovery-authority type. A passing assessment is a diagnostic snapshot, never permission. Promoting a dormant or test-only component to a reachable flow requires its own approved slice and decision (see the registry in `@docs/SECURITY_MODEL.md`).
 
-**Known production-reachable weakness (G12-temp, open):** `SyncStateStore::create` and `write_temp` still remove their own staging file by pathname (details in `@docs/SECURITY_MODEL.md`). The handle-bound pattern already used for reset (`held_removal.rs`) is the existing reference for the fix; no change is made here.
+**G12-temp status (OPEN pending acceptance):** the code fix is committed. Since G12T-2 (`f10fd4e`) `SyncStateStore::create` no longer links or removes anything by pathname; it follows the handle-bound pattern of reset (`held_removal.rs`) through `held_staging.rs`. The real `C:` acceptance has not passed, so the gate stays open (details in `@docs/SECURITY_MODEL.md` and `@docs/HANDOFF_1U_PROGRESS.md` section 12). **Separate production-reachable risk (G12-vault, reported, not audited):** path-based mutations in `vault/storage.rs` (no-clobber vault creation helper, failed-write cleanup) and `vault/lifecycle.rs` (deletion of the vault, backup and lock file) are not covered by any G12T slice.
 
 ## What still remains outside core (not yet extracted, and not all destined for core)
 

@@ -4,7 +4,7 @@ Stable rules for working on LocalVault. This file intentionally does not contain
 
 ## Required reading by task type
 
-- Starting or resuming development in a new session: begin with `@docs/HANDOFF_1U_PROGRESS.md` (current 1U sync-foundation handoff: baseline, reachability, formats, gates and decisions, next target, protected artifacts, new-conversation starter), then `@docs/PROJECT_STATUS.md`. For Android work also read `@docs/HANDOFF_1T_COMPLETE.md` (Android 1T closeout: accepted features, residual limits, startup checklist)
+- Starting or resuming development in a new session: begin with `@docs/HANDOFF_1U_PROGRESS.md` (the one current handoff: baseline, reachability, formats, gates and decisions, the G12T-3 acceptance status and next task, protected artifacts, working conventions), then `@docs/PROJECT_STATUS.md`. A new ChatGPT conversation starts from `@docs/CHATGPT_NEW_CHAT_PROMPT.md`; which files go into the ChatGPT Project Sources is listed in `@docs/CHATGPT_PROJECT_SOURCES.md` For Android work also read `@docs/HANDOFF_1T_COMPLETE.md` (Android 1T closeout: accepted features, residual limits, startup checklist)
 - Starting any task: `@docs/PROJECT_STATUS.md` (current branch/HEAD, what's done, what's next)
 - Planning new work / sequencing stages: `@docs/ROADMAP.md`
 - Touching module boundaries, crate structure, or mobile/sync prep: `@docs/ARCHITECTURE.md`
@@ -19,8 +19,8 @@ A local-first encrypted password manager. Frontend: Tauri 2 + React + TypeScript
 ## Protected artifacts and test environment
 
 - Never overwrite `%USERPROFILE%\Desktop\LocalVault.exe` or `src-tauri\target\release\LocalVault.exe` (both SHA256 `A5707B9901607BD61D7881734478D5D5A2FB3D9CE965D41B7D9863ABF256C481`). Do not run `cargo build --release` or `tauri build` unless a separate, explicitly approved release task requires it.
-- Never modify the Android QA master `.qa-local\LocalVault-Android-Smoke-300.lvault`, the preserved B1/B2/B3 synthetic fixtures, or the preserved acceptance evidence under `%LOCALAPPDATA%\LocalVault-G12-Reset-Acceptance`. Hashes and the full list: `@docs/HANDOFF_1U_PROGRESS.md` section 14.
-- Synthetic test scratch goes under `.qa-local` (git-ignored), never `%TEMP%`. Never touch real user vault data in synthetic tests; never terminate the user's running debug app without approval.
+- Never modify the Android QA master `.qa-local\LocalVault-Android-Smoke-300.lvault`, the preserved B1/B2/B3 synthetic fixtures, or the preserved acceptance evidence under `%LOCALAPPDATA%\LocalVault-G12-Reset-Acceptance`. Likewise never modify, clean up or reuse the FAILED G12T-3 attempt root `%USERPROFILE%\LocalVault-G12-Temp-Acceptance` and the harness rehearsal roots `%USERPROFILE%\LocalVault-G12-Harness-Rehearsal` and `...-Rehearsal-R2`; the real acceptance BASE `%USERPROFILE%\LocalVault-G12-Temp-Acceptance-R2` is created only by an approved acceptance run. Hashes and the full list: `@docs/HANDOFF_1U_PROGRESS.md` section 14.
+- Synthetic test scratch goes under `.qa-local` (git-ignored), never `%TEMP%` (the approved `C:` acceptance roots above are the only exception, and are never under `%TEMP%` either). Never touch real user vault data in synthetic tests; never terminate the user's running debug app without approval.
 - Dormant and test-only sync components (v2/v3/v4 sync-state codecs, exchange experiments, legacy record exchange and layout classifier) must not be wired into production or described as available. No production v3/v4 writer without an approved decision.
 
 ## Non-negotiable security rules
@@ -53,20 +53,28 @@ Do not add a dependency without explaining why it's necessary. Prefer existing, 
 
 ## Test / gate requirements
 
-Before considering implementation work done, run as appropriate:
+Before considering implementation work done, run the canonical full workspace gate as appropriate to the change:
 
 ```
-npm run build
-cargo fmt --check
-cargo test --lib
-cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --all -- --check
+cargo test -p localvault-core --lib
+cargo test -p localvault-core --doc
+cargo test -p localvault --lib
+cargo test -p localvault --test compat_baseline
+cargo test -p localvault --test data_storage_integration
+cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo check
 cargo check --release
+npm run build
 git diff --check
 git status --porcelain=v1 -uall
 ```
 
-For documentation-only work: skip the full build/test gate, just run `git diff --check` and show the exact changed-file scope.
+`cargo check --release` is allowed; `cargo build --release` and `tauri build` are **not** allowed without a separate, explicitly approved release task. Android work additionally follows the Android gates in `@docs/HANDOFF_1T_COMPLETE.md`.
+
+Previous reported baseline (G12T-2, `f10fd4e`; REPORTED by the implementing session, **not** rerun by any documentation task, so never present it as a fresh result): core lib 460 passed; core doc 17 passed; desktop lib 1214 passed, 1 ignored; `compat_baseline` 11 passed; `data_storage_integration` 1 passed. Compare a new run against it, and report the real numbers.
+
+For documentation-only work: no build/test gate is required. Run `git diff --check`, verify that only Markdown files changed, and show the exact changed-file scope (including untracked files, via `git status --porcelain=v1 -uall`).
 
 ## PowerShell / patching notes
 
