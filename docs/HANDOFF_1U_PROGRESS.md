@@ -4,11 +4,11 @@
 
 Self-contained handoff for a **new ChatGPT or Claude conversation**. It is a living document: each major 1U milestone must update it (and `@docs/PROJECT_STATUS.md`) as part of its closure. Git history and current source are the authority; where this file disagrees with `git log` or the code, Git and the code win, and the discrepancy should be reported.
 
-- Latest source (code) commit audited for this handoff (1U-DOCSYNC-2): `f10fd4ebee665ba30eecb0dea3099bb2054e6518` (`fix(desktop): make legacy sync-state creation handle-bound`, G12T-2, branch `redesign/light-ui-v1.1`). The earlier documentation sync (1U-DOCSYNC, docs commit `b5b1102`) audited `4dd1ba639c9e80ee9e690f1e10c6bc6cf9821626` (D4); commits `9285f09` (G12T-1) and `f10fd4e` (G12T-2) came after it and are recorded below.
+- Latest source (code) commit audited for this handoff (1U-DOCSYNC-2): `f10fd4ebee665ba30eecb0dea3099bb2054e6518` (`fix(desktop): make legacy sync-state creation handle-bound`, G12T-2, branch `redesign/light-ui-v1.1`). The earlier documentation sync (1U-DOCSYNC, docs commit `b5b1102`) audited `4dd1ba639c9e80ee9e690f1e10c6bc6cf9821626` (D4); commits `9285f09` (G12T-1) and `f10fd4e` (G12T-2) came after it and are recorded below. The accepted G12T-3 acceptance (section 12) tested HEAD `6c8ee18a97246da29dda7199cd536e903cbf463e`, the 1U-DOCSYNC-2 docs commit on top of `f10fd4e` (the non-Markdown diff between them is empty, GIT). The G12T-3 Phase 2 change that records that acceptance is documentation only.
 - This is **not** a statement of the current HEAD. A docs-only commit on top of that baseline will have a different hash, and a stored hash is never proof that the worktree is unchanged. Always run `git rev-parse HEAD` and `git status --porcelain=v1 -uall` (section 17).
-- Evidence classes used below: **SOURCE** (checked against the code at the baseline), **GIT** (checked against commit history), **REPORTED** (stated by the user or an implementing session, not re-verified here), **UNRESOLVED** (no evidence available in the repository).
+- Evidence classes used below: **SOURCE** (checked against the code at the baseline), **GIT** (checked against commit history), **REPORTED** (stated by the user or an implementing session, not re-verified here), **UNRESOLVED** (no evidence available in the repository), and for the G12T-3 acceptance two more: **REVIEWED** (artifact evidence established by the independent ChatGPT review of the evidence archive and final logs, accepted by the user; recorded as the user stated it, not repeated by the documentation change) and **SESSION** (a Windows observation reported by the execution session and not independently repeated).
 - Related canonical documents: `@docs/PROJECT_STATUS.md` (checkpoints), `@docs/ROADMAP.md` (sequencing and the proposed priority order), `@docs/ARCHITECTURE.md` (boundaries and format versions), `@docs/SECURITY_MODEL.md` (guarantees, limits, gate and decision registry). ChatGPT migration material: `@docs/CHATGPT_NEW_CHAT_PROMPT.md` (the copyable Russian starter; the only starter, see section 18) and `@docs/CHATGPT_PROJECT_SOURCES.md` (which files go into the ChatGPT Project Sources and how to refresh them). `@docs/HANDOFF_1T_COMPLETE.md` is historical as a milestone but is still the authoritative Android engineering closeout and is one of the eight primary ChatGPT Sources (its old `D:\LocalVault_Release` path is wrong; section 14 here takes precedence). Historical, not a starting point and not primary Sources: `@docs/HANDOFF_1T_PROGRESS.md`, `@docs/HANDOFF_1S_COMPLETE.md`, `@docs/HANDOFF_1R_COMPLETE.md`.
-- **Current state in one paragraph:** G12T-2 (handle-bound legacy sync-state `create`) is implemented and committed, but gate **G12-temp is still OPEN**: the real `C:` acceptance has not passed. The first attempt ended NO-GO at F1 before any `C:` test ran; a second harness rehearsal passed, but the real acceptance cannot run unchanged because its single-command bootstrap exceeds the tool input limit. The next task is to review and formally approve the minimal split S0/S1 bootstrap, then run the acceptance in a fresh root (section 12).
+- **Current state in one paragraph:** G12T-2 (handle-bound legacy sync-state `create`) is implemented and committed, and its `C:` acceptance (G12T-3 Phase 1, plan Revision 3.5a, RUN `20261208-205359-00bb4399`) is **accepted** by the user after an independent evidence review. **G12-temp is CLOSED in the scoped acceptance sense** (section 12; the closure is recorded by the G12T-3 Phase 2 documentation change and takes effect only when the user accepts that change). **G12-vault, G12 overall, G2 and the decisions D2/D3, D5-D9 stay OPEN.** The next proposed task is a **read-only source audit** of `vault/storage.rs` and `vault/lifecycle.rs` (G12-vault, section 12a); it has not started.
 
 ## 1. Project purpose and scope
 
@@ -67,7 +67,9 @@ Slices B1-B2 and the earlier stages are listed in `@docs/PROJECT_STATUS.md`. Sli
 | D4 | `4dd1ba6` | Legacy `SyncStateStore::replace` and its dependent wrappers excluded from non-test builds. | Production mutation authority removed. |
 | 1U-DOCSYNC | `b5b1102` | Documentation synchronization (this handoff, status, roadmap, architecture, security model). | docs |
 | G12T-1 | `9285f09` | **Test-only** NTFS characterization of the legacy sync-state temp-file races (1,161 lines, all in `sync_state_store.rs`; no production change). Its measurements (sharing modes, rename onto a same-object hard link, and so on) justify the G12T-2 design. | `cfg(test)` only. Authorizes nothing. |
-| G12T-2 | `f10fd4e` | **Handle-bound legacy `SyncStateStore::create`**: pins the directory, creates the staging file exclusively and holds it open (`held_staging.rs`, new), writes and judges it through that handle, publishes with the handle-bound no-replace rename, removes a staging file only through its own handle after proving ownership and never after `Renamed`. Legacy `write_temp`/`create_temp` are `cfg(test)`. No v1 wire-format change, no v3/v4 writer, no dependency change. | **Production-reachable** (initial binding). Acceptance on `C:` still pending (section 12). |
+| G12T-2 | `f10fd4e` | **Handle-bound legacy `SyncStateStore::create`**: pins the directory, creates the staging file exclusively and holds it open (`held_staging.rs`, new), writes and judges it through that handle, publishes with the handle-bound no-replace rename, removes a staging file only through its own handle after proving ownership and never after `Renamed`. Legacy `write_temp`/`create_temp` are `cfg(test)`. No v1 wire-format change, no v3/v4 writer, no dependency change. | **Production-reachable** (initial binding). Accepted on `C:` by G12T-3, within the scope in section 12.3. |
+| 1U-DOCSYNC-2 | `6c8ee18` | Documentation refresh and the two ChatGPT migration files. | docs |
+| G12T-3 | no commit (run at HEAD `6c8ee18`) | `C:` local NTFS acceptance of G12T-2. Phase 1 accepted; Phase 2 is the documentation closure (section 12). | evidence only; changes no code and adds no reachability |
 
 ## 6. Dormant and test-only components
 
@@ -109,7 +111,7 @@ All SOURCE unless marked. Detail and limits in `@docs/SECURITY_MODEL.md`.
 - The legacy store refuses (never silently ignores) newer-state evidence; absence is `NotConfigured` only when confirmed.
 - Ambiguous outcomes are reported as ambiguous and never retried automatically.
 - Normal and release builds contain no sync-state record replacement (D4).
-- Initial-binding record creation holds one staging file from creation to publication and removes a staging file only through its own handle with proven ownership, never after a `Renamed` status (G12T-2, SOURCE: module headers of `sync_state_store.rs` and `held_staging.rs`). This is the **code** property; its acceptance on `C:` is pending, so G12-temp is not closed.
+- Initial-binding record creation holds one staging file from creation to publication and removes a staging file only through its own handle with proven ownership, never after a `Renamed` status (G12T-2, SOURCE: module headers of `sync_state_store.rs` and `held_staging.rs`). This code property passed the scoped G12T-3 acceptance on one machine's local NTFS `C:` volume (section 12); it is not a durability or hostile-actor guarantee, and the limits in section 12.3 apply.
 
 ## 10. Guarantees that are NOT proven
 
@@ -118,7 +120,7 @@ All SOURCE unless marked. Detail and limits in `@docs/SECURITY_MODEL.md`.
 - Protection against administrators, backup-privileged processes, kernel components or filter drivers (sharing modes bind ordinary processes only).
 - Filesystems other than local NTFS for creation (ReFS recognized for binding by documentation only; FAT/exFAT/SMB/virtual volumes refused, refusal not manually tested).
 - Remaining TOCTOU windows around opens by path (SECURITY_MODEL).
-- G12-temp: the code fix (G12T-2) exists, but no acceptance evidence for it exists yet (section 12). No production power-loss or crash-durability guarantee is established for creation, reset or copy creation (the directory entry is not flushed).
+- G12-temp is closed only in the scoped acceptance sense (section 12.3): no AppData-subtree acceptance, no property D, and no power-loss or crash-durability guarantee for creation, reset or copy creation (the directory entry is not flushed).
 - G12-vault (section 12a): path-based mutations in `storage.rs` and `lifecycle.rs` are not addressed by any G12T slice.
 - Everything in `@docs/SECURITY_MODEL.md` "What this does not give" lists stands.
 - Android: the six device-only fault tests in `@docs/HANDOFF_1T_COMPLETE.md` section 6 remain unverified; the SAF intermittent wrong-document refusal is unresolved.
@@ -130,7 +132,7 @@ Authoritative registry with evidence classes: `@docs/SECURITY_MODEL.md`, "Produc
 | Item | Status | Class |
 |---|---|---|
 | G12-reset | **CLOSED** within the documented supported local Windows NTFS threat model (handle-bound code `24fc685`, hard-link tests `61decb7`, C: acceptance run). | GIT + REPORTED (acceptance evidence archive checked, section 14) |
-| C: NTFS synthetic acceptance | 136 tests passed in six groups (28 + 39 + 6 + 22 + 15 + 26), 0 failed, 0 ignored. Run was at `24fc685`; the file-symlink subcases could not run (account cannot create file symlinks). | REPORTED, archive summary read |
+| G12-reset `C:` NTFS synthetic acceptance | 136 tests passed in six groups (28 + 39 + 6 + 22 + 15 + 26), 0 failed, 0 ignored. Run was at `24fc685`; the file-symlink subcases could not run (account cannot create file symlinks). | REPORTED, archive summary read |
 | G12R-1 | **CLOSED** as a TEST-ONLY held-handle legacy record exchange experiment. | GIT + SOURCE |
 | G12R-R1 | **CLOSED** as a TEST-ONLY read-only interrupted-layout classifier. | GIT + SOURCE |
 | G12R-R2 | **NO-GO**: unauthenticated legacy v1 candidates must not be promoted to historical trusted records without independent trusted evidence. | REPORTED (analysis decision; no commit) |
@@ -140,12 +142,12 @@ Authoritative registry with evidence classes: `@docs/SECURITY_MODEL.md`, "Produc
 | G12-replace | Closed for normal/release builds by exclusion; algorithm unrepaired. | SOURCE |
 | G12T-1 | **CLOSED as TEST-ONLY** NTFS characterization of the legacy temp-file races (`9285f09`). Authorizes nothing. | GIT + SOURCE |
 | G12T-2 | **IMPLEMENTED / COMMITTED** (`f10fd4e`): handle-bound legacy `create`. Implementation is not acceptance. | GIT + SOURCE |
-| G12T-3 | **OPEN, Phase 1 NOT passed**: real `C:` acceptance. First attempt NO-GO at F1 (before any `C:` test); harness rehearsal R2 passed (REPORTED); real acceptance not yet run (section 12). | REPORTED + evidence files present |
-| G12-temp | **OPEN** pending the real `C:` acceptance and a complete evidence review (section 12). | SOURCE + REPORTED |
-| G12-vault | **OPEN, separate risk** (reported pathname-based races in `storage.rs` / `lifecycle.rs`; path-based calls confirmed present in source, exploitability not audited; section 12a). Not fixed by G12T-2. | REPORTED + SOURCE (calls only) |
-| G12 overall | **OPEN**. It does not close when G12-temp closes; G12-vault is separate. | SOURCE |
+| G12T-3 | **Phase 1 ACCEPTED**: `C:` acceptance under Revision 3.5a (RUN `20261208-205359-00bb4399`), accepted by the user after an independent evidence review. Phase 2 is the documentation closure. Four earlier real attempts stay NO-GO (section 12.4). | REVIEWED + SESSION + SOURCE |
+| G12-temp | **CLOSED in the scoped acceptance sense** (section 12.3); effective only on the user's acceptance of the G12T-3 Phase 2 documentation change. | REVIEWED + SESSION + SOURCE |
+| G12-vault | **OPEN, separate risk** (reported pathname-based races in `storage.rs` / `lifecycle.rs`; path-based calls confirmed present in source, exploitability not audited; section 12a). Not addressed by G12T-2 or G12T-3. A read-only audit is the next proposed task. | REPORTED + SOURCE (calls only) |
+| G12 overall | **OPEN**: G12-vault is open. Closing G12-temp does not close it. | SOURCE |
 | G-AUTH | Unresolved (cited in `exchange_recovery.rs`; v1 records are unauthenticated). | SOURCE |
-| G1, G3-G11, G13 | **NOT CLOSED.** No definition exists in the repository docs or code (code comments using "G1/G2/G3" in `legacy_layout_assessment.rs` are local classifier priorities, not production gates). Historical working descriptions from the earlier architecture reviews (REPORTED / HISTORICAL, not a verified canonical registry): G1 physical sync-state publication strategy and no-clobber protocol; G2 authentication, trust and legacy/new-format interoperability; G3 retention of previous versions; G4 user-approved authenticated creation or re-establishment; G5 physical trusted-anchor policy; G6 actual state-volume and NTFS requirements; G7 fault injection, cross-process and interruption testing; G8 security documentation; G9 missing-primary recovery; G10 historical lineage and authenticated succession; G11 older-client compatibility; G12 foreign-file race and mutation safety (reset, replace, temporary files); G13 staging namespace and artifact reservation. Existing tests, experiments or dormant code do not close any of them; the successful `C:` reset acceptance does not close G6 for production publication. Per-label table: `@docs/SECURITY_MODEL.md`. | REPORTED / HISTORICAL |
+| G1, G3-G11, G13 | **NOT CLOSED.** No definition exists in the repository docs or code (code comments using "G1/G2/G3" in `legacy_layout_assessment.rs` are local classifier priorities, not production gates). Historical working descriptions from the earlier architecture reviews (REPORTED / HISTORICAL, not a verified canonical registry): G1 physical sync-state publication strategy and no-clobber protocol; G2 authentication, trust and legacy/new-format interoperability; G3 retention of previous versions; G4 user-approved authenticated creation or re-establishment; G5 physical trusted-anchor policy; G6 actual state-volume and NTFS requirements; G7 fault injection, cross-process and interruption testing; G8 security documentation; G9 missing-primary recovery; G10 historical lineage and authenticated succession; G11 older-client compatibility; G12 foreign-file race and mutation safety (reset, replace, temporary files); G13 staging namespace and artifact reservation. Existing tests, experiments or dormant code do not close any of them; neither the successful `C:` reset acceptance nor G12T-3 closes G6 for production publication. Per-label table: `@docs/SECURITY_MODEL.md`. | REPORTED / HISTORICAL |
 
 Decisions (REPORTED / HISTORICAL: the repository defines no D1-D9 list and records no decision dates or approvals; these meanings come from the architecture design reviews. D2 and D3 are kept together because their exact individual meanings could not be verified. Source comments use a different label family, `U2` and `U9`, for decisions inside slice B3c-3b-2a, plus `D4` as a slice name). None is approved by this documentation task.
 
@@ -161,52 +163,143 @@ Decisions (REPORTED / HISTORICAL: the repository defines no D1-D9 list and recor
 | D9 | Production publication | **OPEN**; nothing publishes authenticated state. | REPORTED |
 | U2, U9 (source labels) | Unrecognized key-prefixed entries refuse; `.v3stage` name reserved, nothing creates it. | Implemented (refuse-only). | SOURCE |
 
-## 12. Next development target: G12T-3 acceptance of G12-temp (current task)
+## 12. G12T-3: acceptance of G12-temp (Phase 1 accepted; G12-temp closed in the scoped sense)
 
-**Background (SOURCE).** Before G12T-2, `SyncStateStore::create` wrote a staging file by path, published it with `fs::hard_link(&temp, &record)` and removed the staging name by path (`fs::remove_file`). A process able to write the sync-state directory could put a foreign object under that name between verification and removal. G12T-1 (`9285f09`, test-only) measured the NTFS behaviour; G12T-2 (`f10fd4e`) replaced the algorithm (section 5). Verified in source at `f10fd4e`: `create` calls `publish_staged` (directory pin, held `StagingFile`, handle-bound no-replace rename); `write_temp` and `create_temp` are `cfg(test)`; the only remaining `fs::remove_file(&temp)` in the store sits inside the `cfg(test)` `replace`. The old risk description is therefore **historical** for `create`. What remains: acceptance evidence (below), plus the limits in `@docs/SECURITY_MODEL.md` (sharing modes bind ordinary processes only, no directory flush, no power-loss claim).
+**Background (SOURCE).** Before G12T-2, `SyncStateStore::create` wrote a staging file by path, published it with `fs::hard_link(&temp, &record)` and removed the staging name by path (`fs::remove_file`). A process able to write the sync-state directory could put a foreign object under that name between verification and removal. G12T-1 (`9285f09`, test-only) measured the NTFS behaviour; G12T-2 (`f10fd4e`) replaced the algorithm (section 5). Verified in source at `f10fd4e`: `create` calls `publish_staged` (directory pin, held `StagingFile`, handle-bound no-replace rename); `write_temp` and `create_temp` are `cfg(test)`; the only remaining `fs::remove_file(&temp)` in the store sits inside the `cfg(test)` `replace`. The old risk description is therefore **historical** for `create`.
 
-**Status: G12-temp is OPEN. G12T-3 Phase 1 has NOT passed.** G12-temp can be documented as closed only after (a) a real `C:` acceptance run reaches GO under the revised procedure and (b) its complete evidence archive has been reviewed. Implementation, rehearsal success and a passing unit-test count are not acceptance.
+**Status.**
+- **G12T-3 Phase 1 (the acceptance run): ACCEPTED.** The user accepted it after an independent ChatGPT review of the completed Revision 3.5a run, including the disclosed non-material, read-only procedural deviations (section 12.2).
+- **G12-temp: CLOSED in the scoped acceptance sense** (section 12.3). The closure is recorded by the G12T-3 Phase 2 documentation change and takes effect only when the user accepts that change.
+- **Still OPEN:** G12-vault, G12 overall, G2, D2/D3, D5, D6, D7, D8, D9.
+- The closure means that handle-bound legacy `create` at the tested code tree passed the approved procedure on one machine. It is not a release, not a durability claim and not an approval of any sync feature.
+- **No acceptance phase is to be rerun.** A new attempt, if ever needed (for example after a change to the tested code), needs a new approved plan and a fresh root.
 
-### 12.1 First `C:` attempt: NO-GO at F1 (preserved, never reclassified as GO)
+### 12.1 The accepted run
 
-- Old BASE `%USERPROFILE%\LocalVault-G12-Temp-Acceptance`, RUN `run-20261114-124636-49401f70`. Preserved FAILED evidence ZIP `g12-temp-acceptance-20261114-124636-49401f70-evidence.zip`, SHA-256 `6F624D992C925C8AA82846DB82D262CCF3BB43096C94FA5AF393D2A92017A115` (301,580 bytes). Preserved `evidence\EVIDENCE-MANIFEST.txt` SHA-256 `3526F849DF450D3AB5E92FCD4654AAC7B6834C4C9EF3321AA2A4C4CD1187C308`. Both hashes were recomputed read-only by 1U-DOCSYNC-2 and match; a sidecar `.zip.sha256` file sits beside the ZIP. (The task text that requested this refresh quoted a truncated 49-digit manifest hash; the 64-digit value above is the computed one.)
-- **What it established (REPORTED from the local plan, files present):** the `D:` gate passed, the source copy passed (253/253 blobs) and the `C:` debug test executable built. The binary scan then reported three occurrences of `D:\LocalVault` and stopped with F1. **No `C:` test group ran and the monitor never started.**
-- **Why the scan fired (REPORTED, source-consistent):** one test-only synthetic literal in `legacy_record_exchange.rs` (a `cfg(all(test, windows))` fixture path passed to an `assert!`, and the same file embedded by `include_str!`) is compiled into the test binary in three forms. It is not a path the binary uses. It is a harness false positive, not a finding about `create`.
-- **Procedural deviations (REPORTED):** a false F3 caused by localized `fsutil` output was resumed; a PowerShell variable collision clobbered `-Run`; a bootstrap script was written under `%TEMP%`; a clock gap of about eight hours (system-event evidence shows a real sleep; one idle period remains unexplained). The attempt is a procedural NO-GO and proves nothing about G12T-2. Source code was not changed by it.
+| Item | Value |
+|---|---|
+| Approved plan | Revision 3.5a: `%USERPROFILE%\ClaudeCode\reserve\plans\pasted-content-id-e7f9-localvault-swift-puffin-revision-3.5a.md`, 290,944 bytes, SHA256 `E08F179D20A2D937F758A9BC286480AEE2593D1C838930D9622D24EDF0FC468C`. Local file outside the repository. Its own header still reads "UNAPPROVED / NOT FROZEN": approval was given outside the file, bound to this SHA256. Never edit it, the header included. |
+| RUN_ID | `20261208-205359-00bb4399` |
+| BASE | `%USERPROFILE%\LocalVault-G12-Temp-Acceptance-R5` |
+| RUN | `%USERPROFILE%\LocalVault-G12-Temp-Acceptance-R5\run-20261208-205359-00bb4399` |
+| Evidence ZIP (in BASE) | `g12-temp-acceptance-20261208-205359-00bb4399-evidence.zip`, 557,119 bytes, SHA256 `4DD2B4574E7EC39B5567C08DD42599DEFE25C92C3FD6216CC03FFEFE95DFE38A` |
+| Evidence manifest | `EVIDENCE-MANIFEST.txt`, SHA256 `0932952178049868C3D37BCDF14320298BEA085256B5A08948C2EE2C380973A1` |
+| Sidecar | `<zip name>.sha256`, SHA256 `59446F95ADF87B01EAD8FC6E746B5C8B63A75E5041F1B195E5766DBFFEA5DC39` |
+| Tested source | repository HEAD `6c8ee18a97246da29dda7199cd536e903cbf463e`; code identical to G12T-2 `f10fd4e`. Tree ids: `src-tauri` `5c13d69cfb7754dba8aba3f63fc7661eaefd8689`, `crates` `1be889a077be695882658a506e16da8377c0273d`, `Cargo.lock` `65a5e4861261c23d7cabeab5a17beca0e01b112a` |
+| Test executable | debug test build from an exact-commit copy under RUN, SHA256 `6D005FA2D6635F80BFF074BC40E844F872AE1DA6CC38A2220E8E3808D4043809` |
+| Environment | Windows 10 Pro 19045.2965, local NTFS `C:`, not elevated, PowerShell 7.4.6, cargo 1.98.1, rustc 1.98.1 |
+| Time | 2026-12-08, S0 start 20:53:58Z to S9 OK 22:00:35Z |
 
-### 12.2 Revised acceptance procedure (Revision 3.1; local plan, not in the repository)
+The Phase 2 documentation change recomputed (read-only) the SHA256 of the plan, the ZIP, the standalone manifest and the sidecar; all four match the values above.
 
-- The plan is `C:\Users\nikita\ClaudeCode\reserve\plans\pasted-content-id-e7f9-localvault-swift-puffin.md`, headed "LocalVault 1U-4 G12T-3: C: local NTFS acceptance and evidence plan, revision 3.1". It was read read-only; it is local planning scratch and **must not be copied into the repository** (section 16). It lives outside Git, so a new assistant needs it supplied separately.
-- Elements: a new independent `C:` NTFS BASE; an exact-commit source copy (blob-verified); a binary scan SC1-SC6 with a narrow W1-W3 fixture allowlist (any other match is a stop); locale-independent filesystem identity checks; terminal F3 handling; controller process latches; S1b harness self-tests; a FAILED-evidence finalizer; one stage identifier per S7 test group (`S7-R<r>-G<g>`, 17 groups, then `S7-END`, `S8`, `S9`); physical tests plus a `D:` monitor; a verified evidence archive; T20 process-exit validation.
-- **Approved clarification (user-stated):** the literal child banner need not appear in the parent group log. T20 proof uses the real parent assertion and all five OBSERVED point/exit results.
-- The real acceptance BASE is `%USERPROFILE%\LocalVault-G12-Temp-Acceptance-R2`. **It does not exist yet** (verified read-only by 1U-DOCSYNC-2); it must be absent when the acceptance starts. Note the naming: this "-Acceptance-R2" is the second real acceptance BASE, unrelated to the second harness rehearsal "-Harness-Rehearsal-R2" below.
-- **GO requires** S1b PASS, all 17 group stages `OK` in order, then `S7-END`, `S8`, `S9` OK, no `FAIL`, no `FINALIZE`, no unterminated `START`, no terminal controller outcome. Any other outcome is NO-GO; F3, refusals and unclassified ends are terminal and produce no archive.
-- Scratch location: this acceptance is deliberately under `%USERPROFILE%` (a `C:` volume is required so the application-data path sits on the system NTFS volume; `.qa-local` is on `D:`). It is still **never `%TEMP%`**. Claude Code's own environment files under `%TEMP%\claude` are environment-owned and are not task-created acceptance data.
+### 12.2 What was established, by evidence class
 
-### 12.3 Harness rehearsals (USER-REPORTED results; directories exist, contents not re-inspected by 1U-DOCSYNC-2)
+**REVIEWED (independent artifact review, accepted by the user):**
+- The ZIP is 557,119 bytes and holds exactly 122 manifest-listed files plus the manifest. Every entry passed size, SHA256, safe-path, uniqueness and CRC checks. The standalone manifest equals the archived one.
+- All 17 archived harness scripts match the approved plan, `state.json` and the S1b launch records.
+- S0: 156 PASS. S1b: exactly the 120 approved checks, all PASS, `finalizer-selftest PASS`.
+- S2 (full workspace gate on `D:`): 1703 tests PASS, 1 ignored, 0 FAIL.
+- S7: all 17 exact test sets matched the S5 listings; 489 PASS, 0 FAIL, 0 ignored (repetitions 355 / 67 / 67). All 51 recorded executable-hash lines in the 17 group logs match the S4 hash.
+- All 85 mapped test references resolve uniquely and pass in the required repetitions; all 21 scenarios A-T and Z are PROVEN. All 15 T20 observations have exit code 86.
+- The original `stage-status.log` has 53 lines ending `S9 OK`; the original `controller.log` has 76 lines, 25 successful stages, ending "completed all stages". The archived logs are exact prefixes of the final logs.
+- Sentinels and `D:` snapshots match before and after; the monitor recorded no new entry on `D:`; only the recorded ignore marker and five permitted empty scratch base directories remain.
 
-| Rehearsal | BASE | RUN | Result | Note |
+**SESSION (execution-session Windows observations, not independently repeated):**
+- G1: process-termination observation passed.
+- G3: the original Windows ReadOnly-attribute and BASE-inventory checks.
+- G4: read-only recheck of protected artifacts and earlier roots, 90 PASS, 0 FAIL.
+- The controller's exit code was not observed.
+- Procedural deviations, disclosed and accepted as non-material: in A0, the session was not a new one, plan sections 6-7 were read only partly, `git` ran with `-C` and `--no-optional-locks`, and one extra root listing and a second plan hash were taken. In A0p, three survival probes were needed: the first expired (inconclusive); the second passed P2 but P1 had reported an unreadable interpreter command line, so A1 was not started; the third passed cleanly and is the one relied on. In A3, one read-only hash of the sidecar was taken outside the commands of plan section 7, and evidence files were read with the editor's read and search tools.
+
+**Behaviour observed in the archived group logs:**
+- T7: `Err(VerificationFailed)` with native status 0 and record link count 2 in all three repetitions. The unverified publication is **detected**; the native rename is **not prevented**. T7 was never `Ok`.
+- T14: branch (a) (mark proven; definite `Io{Write}`).
+- T20, in each of three repetitions: exit 86 at `StagingWrite`, `TempSync` and `Publish` (next load `Unreadable(UnresolvedArtifacts)`), at `AfterRename` (`Loaded`) and at `AfterMark` (`NotConfigured`).
+- N4: a file, a directory and a junction at the destination are each refused with `NameCollision` (`0xC0000035`). N5: `Renamed`, native 0, link count 1; `Renamed` alone is never evidence.
+
+**SOURCE / GIT:** `create` is handle-bound at the tested tree (module headers of `sync_state_store.rs` and `held_staging.rs`); the non-Markdown diff `f10fd4e..6c8ee18` is empty; T20's child exits itself with `std::process::exit(86)`.
+
+**Proof wording for T20 (approved clarification):** the literal child banner need not appear in the parent group log; proof uses the real parent assertion and the five OBSERVED point/exit lines per repetition.
+
+### 12.3 Scope of the closure and residual limitations
+
+**Scope.** An isolated, ordinary-process, one-machine Windows NTFS acceptance of handle-bound legacy version-1 sync-state `create`, together with the neighbouring reset, handle-operation, removal, identity and initial-binding test groups (Windows 10 19045; the `C:` groups on local NTFS, the full gate on `D:` NTFS). Nothing wider.
+
+**Product and threat-model limits:**
+- No AppData-subtree acceptance: the run's roots were under `%USERPROFILE%`, not under AppData, so the application's real sync-state location was not exercised.
+- Property D (the record name was absent earlier) is not established.
+- No power-loss or crash-durability guarantee; the directory entry is not flushed. T20 proves process-exit observations only, not crash durability; a forced external kill, an OS crash and a power failure were not exercised.
+- Same-user path-open TOCTOU windows are narrowed only. Identity checks are point-in-time and are not proof against a hostile same-user process substituting RUN, BASE or an ancestor between checks.
+- Administrators, privileged processes, kernel components and filter drivers are not covered.
+- T7 detects an unverified publication; it does not prevent every native rename.
+- Version-1 records stay unauthenticated.
+- Other machines and Windows builds, ReFS, SMB and FAT were not exercised.
+- **Symlink subcases did not run** (the account cannot create symlinks). Four first-repetition tests print that they skipped them and still report `ok`: `sync_state_store::tests::a_file_symlink_record_is_not_followed_when_the_platform_allows_creating_one`, `sync_state_store::held_reset_tests::real_a_junction_or_directory_or_symlink_at_a_name_before_the_hold_is_refused` (file-symlink case), `file_identity::directory_identity::a_symlink_directory_is_refused_where_one_can_be_created`, and `session::tests::initial_binding::a_primary_replaced_by_a_file_symlink_is_not_followed`. "489 PASS, 0 ignored" therefore does not mean those assertions ran. This was read from the archived group logs by the Phase 2 documentation change; it is not in the plan's residual list, the run's `RESULT-SUMMARY.txt` or the review points above.
+
+**Test, harness and evidence limits:**
+- N8: the stderr of the `cmd` observations is garbled by an encoding mismatch, and `del /F` returns exit code 0 while printing an error, so that exit code is ambiguous.
+- The OS error 32 of the Revision 3.3 run remains **unexplained**. The later `S7-R1-G9` runs (Revisions 3.4 and 3.5a) passed 95 of 95; that does not explain or resolve it.
+- Monitor root-junction gap: `monitor.ps1` does not check `src` or `src\.qa-local` themselves for a reparse point before walking (found by reading, not exercised). Its 100-ms sampling can miss short-lived entries; the tests' own physical assertions are the primary evidence.
+- S8 scratch rule: a file symlink was not exercised; the checks are check-then-use; the five directory names are an allowlist; the summary's scratch sentence does not mention the harness-created ignore marker.
+- The ZIP tamper self-test rejects the damaged copy through a decompression error ("unsupported compression method"), not through an isolated hash mismatch.
+- `RESULT-SUMMARY.txt` and the ZIP are written before S9's final checks, so a ZIP alone is never a verdict. The manifest does not list itself. The `stage-status.log` inside the ZIP lacks the final `S9 OK` line.
+- Other harness-only residuals of plan section 9 stand: the post-terminal window after an external controller death is narrowed, not eliminated; the 5 MiB per-file evidence cap; `Start-G12Child` does not quote arguments with spaces; `Invoke-G12Native` may wait for stream end-of-file; all harness bytes are agent-authored; the S1b self-test checks the code added in Revisions 3.3, 3.5 and 3.5a only by its AST and binding rules or not at all.
+- Unrelated new `%TEMP%` entries were recorded during the run (none matched the harness rule), including `orgrkn_row.py`, whose origin was not investigated. `%TEMP%\claude` is environment-owned.
+- The evidence archive is created once, SHA256-verified and ReadOnly. It is **not immutable and not tamper-proof**, and there is no trusted timestamp or external anchor. The sidecar and the standalone manifest are not ReadOnly.
+
+**Not approved by this closure:** production synchronization; a production v3 or v4 writer; an update of a bound `.lvault`; migration; automatic recovery; retention release; any release build; any removal of an acceptance root, RUN or archive (a bounded removal would need its own approved plan, and ZIPs, sidecars and BASE markers are always kept).
+
+**The closure is bound to the tested code tree.** A later non-Markdown change to the code concerned means this evidence no longer describes HEAD; re-verify before relying on it.
+
+### 12.4 History: attempts, plan revisions and rehearsals
+
+Classifications are unchanged; no failed attempt becomes a success because a later one passed.
+
+| Attempt | Plan | Root under `%USERPROFILE%` | RUN | Result |
 |---|---|---|---|---|
-| First | `%USERPROFILE%\LocalVault-G12-Harness-Rehearsal` | `run-20261114-214217-6603b298` | 71 PASS, 8 FAIL; stopped | Synthetic controller-fixture defects: missing `-G12StageId`, invalid synthetic predecessor, vacuous acceptance of terminal outcomes. |
-| Second | `%USERPROFILE%\LocalVault-G12-Harness-Rehearsal-R2` | `run-20261114-221924-5fe9aba9` | 89 PASS, 0 FAIL | S1b OK; controller cases C1-C11 (including the bounded-wait case), AST, binding, parser, finalizer and ZIP self-tests passed. No real acceptance stage S2-S9 ran. No real acceptance root was created. No source changed. |
+| 1 | Revision 2 | `LocalVault-G12-Temp-Acceptance` | `run-20261114-124636-49401f70` | **NO-GO at F1** before any `C:` test; procedurally noncompliant FAILED evidence |
+| 2 | Revision 3.2 | `LocalVault-G12-Temp-Acceptance-R2` | `run-20261204-092143-6d20d306` | **NO-GO** (F2, `S7-R1-G1`: an unexpected rebuild line) |
+| 3 | Revision 3.3 | `LocalVault-G12-Temp-Acceptance-R3` | `run-20261205-225432-4fbc067b` | **NO-GO** (F2, `S7-R1-G9`: 94 passed, 1 failed with OS error 32; cause unknown) |
+| 4 | Revision 3.4 | `LocalVault-G12-Temp-Acceptance-R4` | `run-20261206-201025-e50a134b` | **NO-GO** (F2, `S8`: a deterministic harness false positive on a file the committed test helpers create). Its group and scenario results belong to a FAILED run and are not acceptance evidence |
+| 5 | Revision 3.5a | `LocalVault-G12-Temp-Acceptance-R5` | `run-20261208-205359-00bb4399` | **GO**, accepted |
 
-**Rehearsal residuals (do not erase):** the positive rehearsal is **not** a completed `C:` acceptance. The S2-S9 scripts passed structural checks but their real acceptance logic has **not** executed in an acceptance run. The ZIP tamper self-test rejected a damaged archive through a decompression failure, not a separately isolated SHA mismatch. The failed acceptance and both rehearsal roots stay preserved and must not be cleaned automatically. No production durability or power-loss guarantee is established.
+Revision 3.1 could not run as written (among other things, its single-command bootstrap exceeded the tool input limit); later revisions replaced it with the split bootstrap. Revision 3.5 was reviewed, **not approved** and never executed.
 
-### 12.4 Current blocker and the exact next task
+Failed-attempt archives (ZIP / manifest / sidecar SHA256; pinned in plan section 2):
 
-Revision 3.1 plans a single-command inline S0/S1 bootstrap that passes the whole `lib.ps1` text (about 76 KB) to the PowerShell tool in one call. The execution environment has a smaller spawn/input limit, so the plan cannot run unchanged. The second rehearsal used a **split bootstrap**: (1) read-only S0 preflight and controlled S1 BASE/RUN creation; (2) SHA-verified `CreateNew` placement of `lib.ps1` and the scripts directly under `RUN\scripts`; (3) library-dependent completion (parser checks, `state.json`, S0 OK, S1 OK); (4) S1b self-tests. This was **tested in the rehearsal and has NOT been formally approved for the real acceptance.**
+| Attempt | ZIP | Manifest | Sidecar |
+|---|---|---|---|
+| 1 | `6F624D992C925C8AA82846DB82D262CCF3BB43096C94FA5AF393D2A92017A115` | `3526F849DF450D3AB5E92FCD4654AAC7B6834C4C9EF3321AA2A4C4CD1187C308` | `B45D05E9EC78D4074F22470B9E9F336D71E0BA5A26502C98A7B22F8858387C07` |
+| 2 | `D422F200E402572B40C02072749205D4CA32FA859720D31D931786E7B833E8B8` | `2C31AD6DDCF04A96CC54F90BF832D586AA83E02D8A649A5EEB4E553339F8AA66` | `8705FF4E815BB68550555E68898289ED62CDF6048F31DF15C6466815855D9FC8` |
+| 3 | `53776BFF47F86ABD1A4D8A2CA8FE279B0A499FD73D39315E428AADDF185CC4DF` | `858A4EDFDB3AAA3958D05A418D78ECE23028E0392C04EA07A3D47C9CA586E8BA` | `781C177D39AAAEEC22E0BE368DB5259109262F605B6FEBC752942CE2D80EEEE4` |
+| 4 | `60F32223E091533CA810F678D823656D8D28352C59BC56161C57E95058A5CEB9` | `A76F7FC4273BD36A47FC8B3DA626C551BB12DE5C6D8CD2D77AE3EB22FD907AD6` | `4221AC2190158FDC63024B8C27F84EE100E772F24DA06FBD059AEADE516B1A82` |
 
-**Next task:** review and formally approve (or amend) the minimal S0/S1 split-bootstrap correction as a plan revision; then execute the real G12T-3 acceptance in the fresh root `%USERPROFILE%\LocalVault-G12-Temp-Acceptance-R2`; then review the full evidence. Nothing in this documentation task approves the split bootstrap or runs the acceptance. If the acceptance reaches GO, closing G12-temp is a separate documentation step (priority P3, `@docs/ROADMAP.md`).
+**First attempt, detail (REPORTED).** The `D:` gate passed, the source copy passed (253/253 blobs) and the `C:` debug test executable built. The binary scan then reported three occurrences of `D:\LocalVault` and stopped with F1: one test-only synthetic literal in `legacy_record_exchange.rs`, compiled into the test binary in three forms. It was a harness false positive, not a finding about `create`. **No `C:` test group ran and the monitor never started.** Procedural deviations: a false F3 caused by localized `fsutil` output was resumed; a PowerShell variable collision clobbered `-Run`; a bootstrap script was written under `%TEMP%`; a clock gap of about eight hours (a real sleep; one idle period unexplained). The attempt proves nothing about G12T-2.
+
+**Harness rehearsals (none is an acceptance):**
+
+| Rehearsal | BASE under `%USERPROFILE%` | RUN | Result |
+|---|---|---|---|
+| R1 | `LocalVault-G12-Harness-Rehearsal` | `run-20261114-214217-6603b298` | 71 PASS, 8 FAIL; stopped (synthetic controller-fixture defects) |
+| R2 | `LocalVault-G12-Harness-Rehearsal-R2` | `run-20261114-221924-5fe9aba9` | 89 PASS, 0 FAIL (REPORTED); no real S2-S9 stage ran |
+| R3 | `LocalVault-G12-Harness-Rehearsal-R3` | not recorded here | **NO-GO**: 116 PASS, 4 FAIL |
+| R4 | `LocalVault-G12-Harness-Rehearsal-R4` | `run-20261202-141258-ed1a560d` | GO: 120 PASS, 0 FAIL; the accepted basis for the later plans |
+
+### 12.5 Next proposed task
+
+A **read-only source audit** of `src-tauri/src/vault/storage.rs` and `src-tauri/src/vault/lifecycle.rs` (G12-vault, section 12a). It has **not started**. Keep the order audit first, design second, implementation third, each step approved separately.
 
 ## 12a. G12-vault: separate security risk (reported finding, not fixed)
 
-Earlier audits (REPORTED; the audit reports are not in the repository) identified potential pathname-based races in `src-tauri/src/vault/storage.rs` and `src-tauri/src/vault/lifecycle.rs`. G12T-2 does **not** change either file. 1U-DOCSYNC-2 confirmed only that path-based calls exist (SOURCE, grep level): `storage.rs` links a staged file to the destination by path and removes the staging name by path (the no-clobber vault-creation helper, plus failed-write cleanup); `lifecycle.rs` removes the vault file, its internal backup and the lock file by path. Whether these are exploitable under the supported threat model has **not** been audited, so it is a reported finding pending source confirmation. It is tracked as **G12-vault**, a separate scoped item; G12 overall does not close when G12-temp closes. Do not change source for it without an audit-first, design-second, implementation-third sequence (priority P4).
+Earlier audits (REPORTED; the audit reports are not in the repository) identified potential pathname-based races in `src-tauri/src/vault/storage.rs` and `src-tauri/src/vault/lifecycle.rs`. Neither G12T-2 nor the G12T-3 acceptance changes or covers either file. 1U-DOCSYNC-2 confirmed only that path-based calls exist (SOURCE, grep level): `storage.rs` links a staged file to the destination by path and removes the staging name by path (the no-clobber vault-creation helper, plus failed-write cleanup); `lifecycle.rs` removes the vault file, its internal backup and the lock file by path. Whether these are exploitable under the supported threat model has **not** been audited, so it is a reported finding pending source confirmation. It is tracked as **G12-vault**, a separate scoped item; G12 overall stays open while it is open.
+
+**Next proposed step: a read-only source audit only** (state the threat model, then confirm or refute each reported race against the code). No code change belongs to that step; a design and any implementation follow only after separate approval.
 
 ## 13. Tests and validation
 
 Canonical full workspace gate (the authoritative text is in `CLAUDE.md`): `cargo fmt --all -- --check`; `cargo test -p localvault-core --lib`; `cargo test -p localvault-core --doc`; `cargo test -p localvault --lib`; `cargo test -p localvault --test compat_baseline`; `cargo test -p localvault --test data_storage_integration`; `cargo clippy --workspace --all-targets --all-features -- -D warnings`; `cargo check`; `cargo check --release`; `npm run build`; `git diff --check`; `git status --porcelain=v1 -uall`. `cargo check --release` is allowed; `cargo build --release` and `tauri build` are not (section 14). Documentation-only work needs no build/test gate: only `git diff --check` and a changed-file scope check.
 
-Latest complete validation after G12T-2 (`f10fd4e`), **REPORTED by the implementing session and the task prompt; not re-executed by 1U-DOCSYNC or 1U-DOCSYNC-2 and not independently verified** (the figures after D4 `4dd1ba6` were 1147 passed, 1 ignored for the desktop library, the other rows identical):
+Latest complete validation: stage S2 of the accepted G12T-3 run, at HEAD `6c8ee18` (code identical to `f10fd4e`), on `D:`. **REVIEWED** (archived gate logs: 1703 tests PASS, 1 ignored, 0 FAIL). It was **not re-executed by any documentation task**. The counts equal those the G12T-2 implementing session had reported (after D4 `4dd1ba6` the desktop library figure was 1147 passed, 1 ignored):
 
 | Suite | Result |
 |---|---|
@@ -229,15 +322,27 @@ Re-run the gates against the real HEAD before claiming anything about a later co
 | Windows v1.0.0 executable (build output copy) | `src-tauri\target\release\LocalVault.exe` | `A5707B9901607BD61D7881734478D5D5A2FB3D9CE965D41B7D9863ABF256C481` |
 | Android QA master (synthetic, 300 entries) | `.qa-local\LocalVault-Android-Smoke-300.lvault` | `96D26061A44AD53ABA883BEE113F7F4AE847D28CD4FBB50289AACC848FB388FE` |
 | C: acceptance evidence archive | `%LOCALAPPDATA%\LocalVault-G12-Reset-Acceptance\g12-reset-acceptance-20261107-164813-fa4ab0cb-evidence.zip` | `B9935B2646F412574D8E2A8EE5B692FD710BAD04F323166E424989C9454A7F67` |
+| G12T-3 accepted evidence ZIP | `%USERPROFILE%\LocalVault-G12-Temp-Acceptance-R5\g12-temp-acceptance-20261208-205359-00bb4399-evidence.zip` | `4DD2B4574E7EC39B5567C08DD42599DEFE25C92C3FD6216CC03FFEFE95DFE38A` |
+| G12T-3 accepted evidence sidecar | the same path plus `.sha256` | `59446F95ADF87B01EAD8FC6E746B5C8B63A75E5041F1B195E5766DBFFEA5DC39` |
 
-Also preserved (evidence of failed or rehearsal runs; read-only, never clean up, never reuse as a healthy run): the FAILED `C:` acceptance BASE `%USERPROFILE%\LocalVault-G12-Temp-Acceptance` (RUN `run-20261114-124636-49401f70`, evidence ZIP SHA-256 `6F624D992C925C8AA82846DB82D262CCF3BB43096C94FA5AF393D2A92017A115`, manifest SHA-256 `3526F849DF450D3AB5E92FCD4654AAC7B6834C4C9EF3321AA2A4C4CD1187C308`), and the rehearsal roots `%USERPROFILE%\LocalVault-G12-Harness-Rehearsal` and `%USERPROFILE%\LocalVault-G12-Harness-Rehearsal-R2` (section 12). The real acceptance BASE `%USERPROFILE%\LocalVault-G12-Temp-Acceptance-R2` must not exist before the approved run starts. Also preserved: the B1/B2/B3 synthetic fixtures and snapshot manifests under `.qa-local`.
+Also preserved: **read-only, never modify, clean up, delete or reuse.** All fourteen `LocalVault-G12-*` entries under `%USERPROFILE%`:
 
-The four hashes in the table above were recomputed (read-only) during 1U-DOCSYNC and again during 1U-DOCSYNC-2, and matched. **The two executables were not rebuilt** and are the preserved `v1.0.0` build: they do **not** contain D4, the v4 codec or any other later source change. Statements in this file that something is "excluded from normal and release builds" (D4, `cfg(test)` modules) describe the current source and build configuration only; the current development build and the preserved release executable are different artifacts. Rules:
+| Entry | What it is |
+|---|---|
+| `LocalVault-G12-Temp-Acceptance-R5` | the **accepted** run: BASE, its marker, RUN `run-20261208-205359-00bb4399`, ZIP and sidecar |
+| `LocalVault-G12-Temp-Acceptance-R2`, `-R3`, `-R4` | terminal NO-GO acceptance roots (Revisions 3.2, 3.3, 3.4) with their ZIPs and sidecars |
+| `LocalVault-G12-Temp-Acceptance` | the first FAILED attempt (F1), including the F1 build artifacts |
+| `LocalVault-G12-Harness-Rehearsal`, `-R2`, `-R3`, `-R4` | rehearsal roots (R2 also holds harness source scripts) |
+| `LocalVault-G12-Harness-Source-R3`, `-R4`, `-R5`, `-R6`, `-R7` | harness source roots |
+
+Also preserved, on the same terms: the qualification folders `%USERPROFILE%\g12-r35a-qualification` (it contains synthetic junctions; never delete it recursively) and `.qa-local\g12-r35-qualification`; every plan file under `%USERPROFILE%\ClaudeCode\reserve\plans`, the approved Revision 3.5a included; the `%LOCALAPPDATA%\LocalVault-G12-Reset-Acceptance` folder; and the B1/B2/B3 synthetic fixtures and snapshot folders under `.qa-local` (`b1f-review-snapshot`, `android-smoke-generator`, `SAF-Diagnostics-20261014-003657`, `g12t2-wip-snapshot-1`). Identities of the earlier roots are pinned in plan section 2. Raw evidence, vaults and acceptance logs are never copied into the repository.
+
+The first four hashes in the table above were recomputed (read-only) during 1U-DOCSYNC and 1U-DOCSYNC-2 and matched; the two G12T-3 hashes were recomputed by the Phase 2 documentation change. **The two executables were not rebuilt** and are the preserved `v1.0.0` build: they do **not** contain D4, G12T-2, the v4 codec or any other later source change. Statements in this file that something is "excluded from normal and release builds" (D4, `cfg(test)` modules) describe the current source and build configuration only; the current development build and the preserved release executable are different artifacts. Rules:
 
 - Never overwrite either executable. Do **not** run `cargo build --release` or `tauri build` unless a separate, explicitly approved release task requires it. `npm run tauri dev` (debug) is the way to run current source.
 - Never modify, delete or regenerate the QA master, the evidence archive, or the preserved B1/B2/B3 synthetic fixtures under `.qa-local`. The Android external-change test file there is intentionally altered; never reuse it as a healthy vault.
 - Never touch real user vault data during synthetic acceptance. Never terminate the user's running debug application without approval.
-- Synthetic test scratch belongs under `.qa-local` (git-ignored), never `%TEMP%`. The one approved exception is a `C:`-volume acceptance, whose BASE is under `%USERPROFILE%` or `%LOCALAPPDATA%` as its plan names (section 12.2); it is still never `%TEMP%`.
+- Synthetic test scratch belongs under `.qa-local` (git-ignored), never `%TEMP%`. The one exception is a `C:`-volume acceptance under its own approved plan, with a fresh BASE under `%USERPROFILE%` or `%LOCALAPPDATA%` as that plan names; it is still never `%TEMP%`. No such acceptance is currently planned or approved.
 - `D:\LocalVault_Release` (named in older documents) **does not exist**. Do not create it. The `v1.0.0` identity is the tag and the executable hashes above.
 - No Android build or ADB unless the task is an Android task.
 - Prefer `%USERPROFILE%`, `%LOCALAPPDATA%` and repository-relative paths in committed text. Never put passwords, keys, recovery secrets, real `.lvault` contents or tokens in docs.
@@ -271,7 +376,7 @@ git ls-remote --heads origin refs/heads/redesign/light-ui-v1.1   # compare the r
 git status --porcelain=v1 -uall    # expect clean
 ```
 
-Inspect every path in the name-status list: docs-only (`*.md`) changes leave the code audit valid; any source, `Cargo.toml`/`Cargo.lock`, `package.json`, build-config, Gradle or Android change needs a targeted re-verification of the affected statements in sections 4-9 and 12. Do not infer that HEAD is unchanged from the absence of a diff in one directory. (Between `4dd1ba6` and `f10fd4e` source did change: `9285f09` and `f10fd4e`; see section 5.)
+Inspect every path in the name-status list: docs-only (`*.md`) changes leave the code audit valid; any source, `Cargo.toml`/`Cargo.lock`, `package.json`, build-config, Gradle or Android change needs a targeted re-verification of the affected statements in sections 4-9 and 12. Do not infer that HEAD is unchanged from the absence of a diff in one directory. (Between `4dd1ba6` and `f10fd4e` source did change: `9285f09` and `f10fd4e`; see section 5.) The G12T-3 acceptance is bound to the code tree ids in section 12.1: after a non-Markdown change to the code concerned, it no longer describes HEAD.
 
 ## 18. Continuing in a future ChatGPT or Claude conversation
 
@@ -283,23 +388,25 @@ Give the new assistant the eight primary sources listed in `@docs/CHATGPT_PROJEC
 
 `@docs/PROJECT_STATUS.md` (checkpoints and the 1U slice list), `@docs/SECURITY_MODEL.md` (registry, formats, limits), `@docs/ARCHITECTURE.md` ("Sync-state formats and dormant exchange components"), `@docs/ROADMAP.md` (1U sequencing), then the module headers of `sync_state_store.rs`, `held_staging.rs`, `held_removal.rs` and `sync_state.rs` before touching sync-state creation or removal. For Android work also read `@docs/HANDOFF_1T_COMPLETE.md`.
 
-## 20. Known outstanding documentation discrepancies (as of 1U-DOCSYNC-2)
+## 20. Known outstanding documentation discrepancies (as of the G12T-3 Phase 2 change)
 
-- Items added by 1U-DOCSYNC-2: the Revision 3.1 acceptance plan and the three evidence/rehearsal roots live outside the repository (local only); the repository records only their identifiers and hashes. The rehearsal results (71/8 and 89/0), the failed-attempt narrative and the Phase 1 outcome are REPORTED. Section 12 states which facts were recomputed (the hashes, the absence of the R2 acceptance BASE) and which were not.
+- The acceptance plans, the evidence archives, the rehearsal and source roots live outside the repository (local only); the repository records only identifiers and hashes. Section 12.2 separates what was independently reviewed from what only the execution session observed.
+- The approved plan's header still says "UNAPPROVED / NOT FROZEN", and its sections 3 and 9 were written before the accepted run (for example "no acceptance has completed S8 and S9 on real data"). The plan is a frozen input and is not edited; section 12 records the outcome. The run's `RESULT-SUMMARY.txt` likewise says G12-temp is open until review and approved documentation closure, which was true when it was written.
 - `README.md` and `SECURITY.md` describe the protected `v1.0.0` Windows release ("Current release: 1.0.0", Windows-only, 164 Rust tests; supported version 1.0.x). They are intentionally unchanged and are **not** a description of the development branch.
 
 - G1-G13 (except G2 and G12, which appear in code) and D1-D9 are not defined anywhere in the repository; they are recorded as REPORTED / HISTORICAL labels from the architecture reviews, not a canonical registry. The individual meanings of D2 and D3 are unverified. Whether `G-AUTH` in source corresponds to G2 is unknown.
-- Test counts in section 13 are REPORTED, not re-run; the older per-checkpoint counts in `PROJECT_STATUS.md` (664 desktop tests at `e4c06f5`, 228 at `8f0d5a3`) are historical and stale.
+- Test counts in section 13 come from the accepted run's S2 logs, not from any documentation task; the older per-checkpoint counts in `PROJECT_STATUS.md` (664 desktop tests at `e4c06f5`, 228 at `8f0d5a3`) are historical and stale.
 - `docs/HANDOFF_1T_COMPLETE.md` and `docs/HANDOFF_1R_COMPLETE.md` still name `D:\LocalVault_Release\LocalVault.exe`; they are historical records and were intentionally not rewritten. Do not follow that path.
-- The C: acceptance run predates D4 and `61decb7`; it evidences the reset path at `24fc685`, not the HEAD.
+- The G12-reset `C:` acceptance run predates D4 and `61decb7`; it evidences the reset path at `24fc685`, not the HEAD. (The G12T-3 run re-executed the reset-related test groups at `6c8ee18`, within the scope of section 12.3; it did not re-decide G12-reset.)
 - `target_exchange.rs`, `session/target_update.rs`, `session/exchange_recovery.rs` and the authenticated-state modules are compiled into normal builds as dormant code (not `cfg(test)`). This is by design; it is noted so nobody reads "dormant" as "excluded".
 
 ## 21. Document map and status of every Markdown file
 
 Timeline, so the map is not read as a statement about a commit that does not exist:
 - **Tracked at the start of 1U-DOCSYNC-2** (`git ls-files '*.md'` at `f10fd4e`; no untracked Markdown then): `CLAUDE.md`, `README.md`, `SECURITY.md`, `docs/ARCHITECTURE.md`, `docs/HANDOFF_1R_COMPLETE.md`, `docs/HANDOFF_1S_COMPLETE.md`, `docs/HANDOFF_1T_COMPLETE.md`, `docs/HANDOFF_1T_PROGRESS.md`, `docs/HANDOFF_1U_PROGRESS.md`, `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, `docs/SECURITY_MODEL.md` (twelve).
-- **Created during 1U-DOCSYNC-2** (untracked until the user commits): `docs/CHATGPT_NEW_CHAT_PROMPT.md`, `docs/CHATGPT_PROJECT_SOURCES.md`.
-- **Intended tracked set after the user's docs-only commit:** all fourteen files below. That commit does not exist yet and no hash is recorded for it; verify with `git ls-files '*.md'` after it is made.
+- **Created by 1U-DOCSYNC-2:** `docs/CHATGPT_NEW_CHAT_PROMPT.md`, `docs/CHATGPT_PROJECT_SOURCES.md`.
+- **Committed:** 1U-DOCSYNC-2 is commit `6c8ee18`; `git ls-files '*.md'` there lists all fourteen files below (GIT).
+- **The G12T-3 Phase 2 change** edits existing files only and creates none. No commit hash is recorded for it; verify with `git log`.
 
 Classification (unchanged by the timeline):
 
@@ -324,7 +431,7 @@ No file was found to be a DUPLICATE or of UNKNOWN status. Historical handoffs ar
 
 ## 22. Priorities, dependencies and deadlines (summary; detail in `@docs/ROADMAP.md`)
 
-**PROPOSED priority order; not an approved schedule.** P0 finish this documentation refresh, the user's own review and Git commit, then refresh the ChatGPT Project Sources. P1 formally approve the S0/S1 split bootstrap. P2 run the independent G12T-3 acceptance on `C:` and review the complete evidence. P3 if GO, document the G12-temp closure. P4 audit and, if confirmed, fix G12-vault. P5 continue G2 (trust and freshness, legacy migration, older-client compatibility, publication design). P6 broader product work (Android, future sync, 1V-1X). Each step's GO / NO-GO criteria and blockers are in `@docs/ROADMAP.md`.
+**PROPOSED priority order; not an approved schedule.** P0 the user reviews the G12T-3 Phase 2 documentation change, commits it manually and refreshes the ChatGPT Project Sources. P1 read-only source audit of `storage.rs` and `lifecycle.rs` (G12-vault). P2 if the audit confirms a finding, design the fix. P3 implement and accept it as the design requires. P4 review G12 overall once G12-vault is resolved. P5 continue G2 (trust and freshness, legacy migration, older-client compatibility, publication design). P6 broader product work (Android, future sync, 1V-1X). Each step's GO / NO-GO criteria and blockers are in `@docs/ROADMAP.md`.
 
 **Deadlines:** No approved calendar deadlines were found. Progress is governed by security acceptance gates.
 
